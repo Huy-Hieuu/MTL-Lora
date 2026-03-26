@@ -2,7 +2,7 @@ import torch.distributed as dist
 
 
 def get_global_rank():
-    if dist.is_available():
+    if dist.is_available() and dist.is_initialized():
         return dist.get_rank()
     else:
         return 0

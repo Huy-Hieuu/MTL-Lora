@@ -1,7 +1,12 @@
-import deepspeed
+try:
+    import deepspeed
+    from deepspeed.runtime.zero.partition_parameters import ZeroParamStatus
+except ImportError:
+    deepspeed = None
+    ZeroParamStatus = None
+
 import torch
 import torch.nn as nn
-from deepspeed.runtime.zero.partition_parameters import ZeroParamStatus
 
 
 class EmptyContext:
@@ -13,16 +18,15 @@ class EmptyContext:
 
 
 def should_gather(param):
-    if param is not None:
-        should = (
-            hasattr(param, "ds_id")
-            and param.ds_status == ZeroParamStatus.NOT_AVAILABLE
-        )
-        return deepspeed.zero.GatheredParameters(
-            param, modifier_rank=0, enabled=should
-        )
-    else:
+    if deepspeed is None or param is None:
         return EmptyContext()
+    should = (
+        hasattr(param, "ds_id")
+        and param.ds_status == ZeroParamStatus.NOT_AVAILABLE
+    )
+    return deepspeed.zero.GatheredParameters(
+        param, modifier_rank=0, enabled=should
+    )
 
 
 class LoRALayer:

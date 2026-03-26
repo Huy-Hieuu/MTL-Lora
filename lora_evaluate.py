@@ -144,7 +144,7 @@ def load_data(args) -> list:
     Returns:
 
     """
-    file_path = f"/home/aiscuser/mLoRA/dataset/{args.dataset}/test.json"
+    file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dataset", args.dataset, "test.json")
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"can not find dataset file : {file_path}")
     json_data = json.load(open(file_path, "r"))
@@ -182,7 +182,7 @@ def parse_args():
     )
     parser.add_argument(
         "--model",
-        choices=["LLaMA-7B"],
+        choices=["LLaMA-7B", "TinyLlama-1.1B"],
         required=True,
     )
     parser.add_argument(

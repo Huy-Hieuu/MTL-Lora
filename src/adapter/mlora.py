@@ -100,10 +100,12 @@ class mLoRALinear(nn.Linear, LoRALayer):
 
         nn.Linear.train(self, mode)
 
-    def forward(self, x: torch.Tensor, lambda_index: torch.Tensor, statistics=None):
+    def forward(self, x: torch.Tensor, lambda_index: torch.Tensor = None, statistics=None):
         def T(w):
             return w.T if self.fan_in_fan_out else w
 
+        if lambda_index is None:
+            lambda_index = torch.zeros(x.shape[0], dtype=torch.long, device=x.device)
         zero_index = torch.zeros_like(lambda_index)
         lora_A = torch.index_select(self.lora_A, 0, zero_index)
         lora_lambdas = torch.index_select(self.lora_lambdas, 0, lambda_index)
@@ -289,11 +291,13 @@ class mLoRAMergedLinear(nn.Linear, LoRALayer):
 
         nn.Linear.train(self, mode)
 
-    def forward(self, x: torch.Tensor, lambda_index: torch.Tensor):
+    def forward(self, x: torch.Tensor, lambda_index: torch.Tensor = None):
         def T(w):
             return w.T if self.fan_in_fan_out else w
 
         batch_size, seq_length, hidden_size = x.shape
+        if lambda_index is None:
+            lambda_index = torch.zeros(batch_size, dtype=torch.long, device=x.device)
         zero_index = torch.zeros_like(lambda_index)
 
         lora_A = torch.index_select(self.lora_A, 0, zero_index)

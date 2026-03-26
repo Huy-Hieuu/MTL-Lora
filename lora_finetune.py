@@ -199,7 +199,7 @@ def train(
     if load_8bit:
         model = AutoModelForCausalLM.from_pretrained(
             base_model,
-            load_in_8bit=load_8bit,
+            quantization_config={"load_in_8bit": load_8bit} if load_8bit else None,
             torch_dtype=torch.float16,
             device_map=device_map,
             trust_remote_code=True,
@@ -207,8 +207,7 @@ def train(
     else:
         model = AutoModelForCausalLM.from_pretrained(
             base_model,
-            load_in_8bit=False,
-            torch_dtype=torch.float16,
+                        torch_dtype=torch.float16,
             device_map={"": int(os.environ.get("LOCAL_RANK") or 0)},
             trust_remote_code=True,
         )
@@ -342,18 +341,16 @@ def train(
             deepspeed=deepspeed,
             logging_steps=10,
             optim="adamw_torch",
-            evaluation_strategy="no",
+            eval_strategy="no",
             save_strategy="steps",
             eval_steps=None,
             save_steps=save_step,
             output_dir=output_dir,
             save_total_limit=3,
             save_only_model=True,
-            save_safetensors=False,
             load_best_model_at_end=False,
             ddp_find_unused_parameters=False,
-            group_by_length=group_by_length,
-            report_to="wandb" if use_wandb else None,
+            report_to="wandb" if use_wandb else "tensorboard",
             run_name=wandb_run_name if use_wandb else None,
         ),
         data_collator=transformers.DataCollatorForSeq2Seq(

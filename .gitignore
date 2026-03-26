@@ -172,3 +172,11 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+.claude
+CLAUDE.md
+
+dataset
+experiment
+output
+results
